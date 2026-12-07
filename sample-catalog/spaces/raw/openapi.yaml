@@ -1,0 +1,57 @@
+openapi: 3.0.3
+info:
+  title: Spaces API (raw)
+  version: 1.2.0
+x-amazon-apigateway-api-key-source: HEADER
+security:
+  - cognito: [spaces/read]
+paths:
+  /spaces:
+    get:
+      x-amazon-apigateway-integration:
+        type: http_proxy
+        httpMethod: GET
+        uri: http://spaces-svc.internal:8080/spaces
+        connectionType: VPC_LINK
+        connectionId: ${stageVariables.vpcLinkId}
+    post:
+      security:
+        - cognito: [spaces/admin]
+      x-amazon-apigateway-integration:
+        type: http_proxy
+        httpMethod: POST
+        uri: http://spaces-svc.internal:8080/spaces
+        connectionType: VPC_LINK
+        connectionId: ${stageVariables.vpcLinkId}
+  /spaces/{spaceId}:
+    get:
+      x-amazon-apigateway-integration:
+        type: http_proxy
+        httpMethod: GET
+        uri: http://spaces-svc.internal:8080/spaces/{spaceId}
+        requestParameters:
+          integration.request.path.spaceId: method.request.path.spaceId
+  /internal/reindex:
+    post:
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        httpMethod: POST
+        uri: arn:aws:apigateway:eu-west-1:lambda:path/2015-03-31/functions/arn:aws:lambda:eu-west-1:123456789012:function:spaces-reindex/invocations
+  /health:
+    get:
+      security: []
+      x-amazon-apigateway-integration:
+        type: mock
+        requestTemplates:
+          application/json: '{"statusCode": 200}'
+components:
+  securitySchemes:
+    cognito:
+      type: apiKey
+      name: Authorization
+      in: header
+      x-amazon-apigateway-authtype: cognito_user_pools
+      x-amazon-apigateway-authorizer:
+        type: cognito_user_pools
+        providerARNs:
+          - arn:aws:cognito-idp:eu-west-1:123456789012:userpool/eu-west-1_ABC123

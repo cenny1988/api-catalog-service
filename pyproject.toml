@@ -1,0 +1,33 @@
+[project]
+name = "api-catalog-service"
+version = "0.1.0"
+description = "Servizio REST e CLI di catalogo e governance OpenAPI / AWS API Gateway con storage esagonale e pubblicazione federata"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "pyyaml>=6.0",
+    "typer>=0.15.0",
+    "uvicorn>=0.34.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.0",
+    "pytest>=8.3.0",
+]
+
+[project.scripts]
+api-catalog = "api_catalog_service.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/api_catalog_service"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

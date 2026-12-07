@@ -1,0 +1,25 @@
+openapi: 3.0.3
+info:
+  title: Users API (raw)
+  version: 2.0.0
+paths:
+  /users/{userId}/roles:
+    get:
+      security:
+        - lambdaAuth: []
+      x-amazon-apigateway-integration:
+        type: aws_proxy
+        httpMethod: POST
+        uri: arn:aws:apigateway:eu-west-1:lambda:path/2015-03-31/functions/arn:aws:lambda:eu-west-1:123456789012:function:users-roles/invocations
+components:
+  securitySchemes:
+    lambdaAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      x-amazon-apigateway-authtype: custom
+      x-amazon-apigateway-authorizer:
+        type: request
+        identitySource: method.request.header.Authorization
+        authorizerResultTtlInSeconds: 300
+        authorizerUri: arn:aws:apigateway:eu-west-1:lambda:path/2015-03-31/functions/arn:aws:lambda:eu-west-1:123456789012:function:jwt-authorizer/invocations

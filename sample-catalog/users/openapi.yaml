@@ -1,0 +1,27 @@
+openapi: 3.0.3
+info:
+  title: Users API
+  version: 2.0.0
+  description: Anagrafica utenti e ruoli.
+servers:
+  - url: https://api.example.com/users
+paths:
+  /users/{userId}/roles:
+    get:
+      operationId: getUserRoles
+      summary: Ruoli assegnati a un utente
+      tags: [users, roles]
+      x-allowed-roles: [hr-manager, it-admin]
+      security:
+        - lambdaAuth: []
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Lista ruoli }
+components:
+  securitySchemes:
+    lambdaAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: JWT aziendale validato da Lambda authorizer

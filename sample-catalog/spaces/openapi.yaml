@@ -1,0 +1,88 @@
+openapi: 3.0.3
+info:
+  title: Spaces API
+  version: 1.2.0
+  description: Gestione degli spazi prenotabili (sale, desk).
+servers:
+  - url: https://api.example.com/spaces
+security:
+  - cognito: [spaces/read]
+paths:
+  /spaces:
+    get:
+      operationId: listSpaces
+      summary: Elenca gli spazi
+      tags: [spaces]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Lista spazi
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Space' }
+    post:
+      operationId: createSpace
+      summary: Crea uno spazio
+      tags: [spaces, admin]
+      x-roles: [space-admin]
+      security:
+        - cognito: [spaces/admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Space' }
+      responses:
+        '201': { description: Creato }
+        '403': { description: Ruolo non autorizzato }
+  /spaces/{spaceId}:
+    parameters:
+      - name: spaceId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getSpace
+      summary: Dettaglio spazio
+      tags: [spaces]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Space' }
+        '404': { description: Non trovato }
+  /health:
+    get:
+      operationId: spacesHealth
+      summary: Health check
+      security: []
+      responses:
+        '200': { description: OK }
+components:
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, default: 20 }
+  schemas:
+    Space:
+      type: object
+      required: [name, capacity]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        capacity: { type: integer }
+  securitySchemes:
+    cognito:
+      type: oauth2
+      description: Token Cognito (Bearer) con scope di dominio
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.example.com/oauth2/token
+          scopes:
+            spaces/read: Lettura spazi
+            spaces/admin: Amministrazione spazi
