@@ -16,8 +16,7 @@ Servizio backend REST (FastAPI) e CLI (Typer) per catalogazione, discovery, gove
   - `src/api_catalog_service/cli.py` - CLI Typer (`api-catalog serve`, `api-catalog governance`).
   - `src/api_catalog_service/config.py` - `Settings` Pydantic e validazione security posture.
   - `sample-catalog/{spaces,users}/` - specifiche OpenAPI di esempio.
-  - `docs/adr/` - ADR-0001 (`Proposed`).
-  - `.github/workflows/doc-gate.yml` - gate CI bloccante sui file canonici `/doc`.
+  - `.github/workflows/doc-gate.yml` - gate CI bloccante sui file canonici `/doc` (e divieto cartella `docs/`).
 
 | File | Contenuto |
 |---|---|
